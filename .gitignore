@@ -13,3 +13,4 @@
 
 # Generados
 *.tmp
+/dist/

@@ -10,7 +10,7 @@ Mimus es un asistente de escritorio para Windows. Muestra avisos, alarmas y tare
 - **Alarmas y tareas.** Alarmas puntuales, diarias o en días laborables; tareas con fecha de vencimiento. Las alarmas perdidas con el equipo apagado se notifican al arrancar.
 - **Respuestas rápidas.** Cada aviso ofrece acciones: completar, posponer o repetir.
 - **Integración con Claude Code.** Ventana de chat, servidor MCP y hooks para avisar cuando Claude termina o solicita permiso.
-- **No molestar.** Silencio manual (1 hora o hasta el día siguiente) y automático en aplicaciones a pantalla completa. Aplica a todas las fuentes: agente, hooks y MCP. Las alarmas y tareas quedan en espera y se muestran al terminar el silencio.
+- **No molestar.** Silencio manual (1 hora o hasta el día siguiente), horas tranquilas diarias y silencio automático en aplicaciones a pantalla completa. Aplica a todas las fuentes: agente, hooks y MCP. Las alarmas y tareas quedan en espera y se muestran al terminar el silencio.
 - **Historial** de los últimos 200 avisos.
 - **Vigilancia de procesos:** avisa si un proceso se cierra o supera un límite de memoria.
 - **Personajes moddeables** con herencia, validación y empaquetado.
@@ -18,12 +18,14 @@ Mimus es un asistente de escritorio para Windows. Muestra avisos, alarmas y tare
 ## Requisitos
 
 - Windows 10 u 11.
-- [Go 1.22+](https://go.dev/dl/) para compilar (`winget install GoLang.Go`).
+- [Go 1.22+](https://go.dev/dl/) solo si se compila desde el código (`winget install GoLang.Go`).
 - Opcional: [Claude Code](https://claude.com/claude-code) para el chat y las integraciones.
 
 ## Instalación
 
-En PowerShell:
+**Paquete compilado.** Descargar `mimus-<versión>-windows-amd64.zip` desde [Releases](https://github.com/miguelacaceresrios/mimus/releases), descomprimir y ejecutar `instalar.cmd`. No requiere Go.
+
+**Desde el código.** En PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/miguelacaceresrios/mimus/master/instalar.ps1 | iex
@@ -31,7 +33,7 @@ irm https://raw.githubusercontent.com/miguelacaceresrios/mimus/master/instalar.p
 
 También puede descargarse el repositorio y ejecutar `instalar.cmd`.
 
-El instalador compila el proyecto, lo copia a `%LOCALAPPDATA%\Mimus`, crea un acceso en el menú Inicio, lo registra para arrancar con Windows y lo inicia. No requiere permisos de administrador.
+El instalador compila el proyecto si hace falta, lo copia a `%LOCALAPPDATA%\Mimus`, crea un acceso en el menú Inicio, lo registra para arrancar con Windows y lo inicia. No requiere permisos de administrador.
 
 Opciones: `-sin-inicio` (no arrancar con Windows), `-sin-acceso` (sin acceso en el menú Inicio), `-no-abrir`.
 
@@ -72,6 +74,8 @@ El agente se controla desde su icono en el área de notificación:
 | No molestar | Silencio durante 1 hora o hasta mañana. |
 | Ajustes | Personaje, tamaño, posición, frecuencia de charla y arranque. |
 | Salir | Cierra el agente. |
+
+`Ctrl+Alt+M` abre el chat desde cualquier ventana.
 
 Alarmas y tareas desde la línea de comandos (`mimus` es `%LOCALAPPDATA%\Mimus\bin\mimus.exe`):
 
@@ -114,6 +118,7 @@ tamano = "pequeno"          # pequeno | novela
 posicion = "abajo-derecha"  # abajo-derecha | abajo-centro | ...
 charla = true               # frases espontáneas
 charla_cada = "30m"
+horas_tranquilas = "23:00-08:00"  # silencio diario
 
 [[vigilar]]
 proceso = "obs64.exe"
@@ -205,6 +210,7 @@ recursos/          icono y banner
 ```powershell
 go test ./...
 go vet ./...
+.\empaquetar.ps1    # genera dist/mimus-<versión>-windows-amd64.zip
 ```
 
 Icono del ejecutable, generado desde `recursos/mimus.ico`:

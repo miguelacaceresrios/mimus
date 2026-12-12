@@ -202,9 +202,28 @@ function Interruptor($clave, $texto, $ayuda, $actual) {
 }
 
 Lista 'mod' 'Personaje' 'Quién te acompaña.' $env:MIMUS_A_MODS $env:MIMUS_V_MOD
+# Vista previa del personaje elegido, debajo del selector.
+$imgs = @{}
+foreach ($par in ($env:MIMUS_A_IMGS -split '\|')) { $k = $par.IndexOf('='); if ($k -gt 0) { $imgs[$par.Substring(0, $k)] = $par.Substring($k + 1) } }
+$vista = [Windows.Controls.Image]::new()
+$vista.Height = 120; $vista.Margin = [Windows.Thickness]::new(0, 10, 0, 0); $vista.HorizontalAlignment = 'Center'
+[Windows.Media.RenderOptions]::SetBitmapScalingMode($vista, 'HighQuality')
+[void]$campos.Children.Add($vista)
+$mostrarVista = {
+  $sel = $controles['mod'].SelectedItem
+  $ruta = if ($sel) { $imgs[[string]$sel.Tag] }
+  if ($ruta -and (Test-Path -LiteralPath $ruta)) {
+    $b = [Windows.Media.Imaging.BitmapImage]::new()
+    $b.BeginInit(); $b.CacheOption = 'OnLoad'; $b.UriSource = [Uri]::new($ruta); $b.EndInit()
+    $vista.Source = $b; $vista.Visibility = 'Visible'
+  } else { $vista.Visibility = 'Collapsed' }
+}
+& $mostrarVista
+$controles['mod'].Add_SelectionChanged({ & $mostrarVista })
 Lista 'tamano' 'Tamaño del diálogo' '' 'personaje=Lo que diga el personaje|pequeno=Pequeño, en una esquina|novela=Grande, estilo novela visual' $env:MIMUS_V_TAMANO
 Lista 'posicion' 'Posición' '' 'personaje=Lo que diga el personaje|abajo-derecha=Abajo a la derecha|abajo-izquierda=Abajo a la izquierda|abajo-centro=Abajo al centro|arriba-derecha=Arriba a la derecha|arriba-izquierda=Arriba a la izquierda' $env:MIMUS_V_POSICION
 Lista 'charla' 'Charla espontánea' 'Cada cuánto habla sin que pase nada.' 'personaje=Lo que diga el personaje|no=Nunca (solo avisos)|15m=Cada 15 minutos|30m=Cada 30 minutos|1h=Cada hora|2h=Cada 2 horas' $env:MIMUS_V_CHARLA
+Lista 'tranquilas' 'Horas tranquilas' 'Cada día, sin avisos ni charla en este horario.' 'no=Ninguna|22:00-08:00=De 22:00 a 08:00|23:00-08:00=De 23:00 a 08:00|00:00-09:00=De 00:00 a 09:00|13:00-14:00=De 13:00 a 14:00' $env:MIMUS_V_TRANQUILAS
 Interruptor 'inicio' 'Arrancar con Windows' 'Al iniciar sesión, en segundo plano.' $env:MIMUS_V_INICIO
 
 $cerrar = { $win.Close() }
@@ -246,7 +265,7 @@ if ($env:MIMUS_CAPTURA) {
 `
 
 // Opcion de una lista de ajustes.
-type Opcion struct{ Valor, Texto string }
+type Opcion struct{ Valor, Texto, Imagen string }
 
 // Ajustes describe la ventana: colores del personaje activo, personajes
 // disponibles y valores actuales.
@@ -267,8 +286,12 @@ func AbrirAjustes(a Ajustes) (map[string]string, error) {
 	}
 	limpiar := func(s string) string { return strings.NewReplacer("|", "/", "=", "-", "\n", " ").Replace(s) }
 	var mods []string
+	var imgs []string
 	for _, o := range a.Mods {
 		mods = append(mods, limpiar(o.Valor)+"="+limpiar(o.Texto))
+		if o.Imagen != "" {
+			imgs = append(imgs, limpiar(o.Valor)+"="+strings.ReplaceAll(o.Imagen, "|", ""))
+		}
 	}
 	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Sta",
 		"-ExecutionPolicy", "Bypass", "-File", script)
@@ -280,9 +303,10 @@ func AbrirAjustes(a Ajustes) (map[string]string, error) {
 		"MIMUS_FUENTE="+a.Fuente,
 		"MIMUS_ICONO="+a.Icono,
 		"MIMUS_A_MODS="+strings.Join(mods, "|"),
+		"MIMUS_A_IMGS="+strings.Join(imgs, "|"),
 		"MIMUS_CAPTURA="+a.Captura,
 	)
-	for _, k := range []string{"mod", "tamano", "posicion", "charla", "inicio"} {
+	for _, k := range []string{"mod", "tamano", "posicion", "charla", "tranquilas", "inicio"} {
 		cmd.Env = append(cmd.Env, "MIMUS_V_"+strings.ToUpper(k)+"="+limpiar(a.Valores[k]))
 	}
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x08000000}

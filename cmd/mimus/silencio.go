@@ -29,7 +29,10 @@ func reactivar() error {
 	return err
 }
 
-func noMolestar() (bool, string) { return sistema.NoMolestar(dirDatos()) }
+func noMolestar() (bool, string) {
+	c, _ := leerConfig()
+	return sistema.NoMolestar(dirDatos(), c.HorasTranquilas)
+}
 
 // mananaALas devuelve mañana a la hora h (para "hasta mañana").
 func mananaALas(h int) time.Time {

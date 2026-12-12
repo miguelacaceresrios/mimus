@@ -39,11 +39,20 @@ func cmdAjustes(args []string) error {
 		if nombre == "" {
 			nombre = mt.ID
 		}
-		mods = append(mods, aviso.Opcion{Valor: mt.ID, Texto: nombre})
+		img := ""
+		if mm, err := mod.Cargar(dirMods(), mt.ID); err == nil {
+			if p, ok := mm.Imagen("neutral"); ok {
+				img, _ = filepath.Abs(p)
+			}
+		}
+		mods = append(mods, aviso.Opcion{Valor: mt.ID, Texto: nombre, Imagen: img})
 	}
 	valores := map[string]string{
 		"mod": actual, "tamano": cfg.Tamano, "posicion": cfg.Posicion,
-		"charla": cfg.CharlaCada, "inicio": "no",
+		"charla": cfg.CharlaCada, "inicio": "no", "tranquilas": cfg.HorasTranquilas,
+	}
+	if valores["tranquilas"] == "" {
+		valores["tranquilas"] = "no"
 	}
 	for k, v := range map[string]string{"tamano": "personaje", "posicion": "personaje", "charla": "personaje"} {
 		if valores[k] == "" {
@@ -79,6 +88,12 @@ func cmdAjustes(args []string) error {
 		"charla_cada": "",
 		"charla":      "true",
 	}
+	if t, ok := res["tranquilas"]; ok {
+		if t == "no" {
+			t = ""
+		}
+		cambios["horas_tranquilas"] = t
+	}
 	switch res["charla"] {
 	case "no":
 		cambios["charla"] = "false"
@@ -95,7 +110,7 @@ func cmdAjustes(args []string) error {
 		return err
 	}
 	if res["inicio"] == "si" {
-		if err := sistema.ActivarInicio(fmt.Sprintf(`"%s" fondo -mod %s`, exe, res["mod"])); err != nil {
+		if err := sistema.ActivarInicio(fmt.Sprintf(`"%s" fondo`, exe)); err != nil {
 			return err
 		}
 	} else if _, ok := sistema.Inicio(); ok {
@@ -134,7 +149,7 @@ func escribirConfig(cambios map[string]string) error {
 	if loc := regexp.MustCompile(`(?m)^\s*\[`).FindStringIndex(texto); loc != nil {
 		cabeza, resto = texto[:loc[0]], texto[loc[0]:]
 	}
-	for _, k := range []string{"mod", "tamano", "posicion", "charla", "charla_cada"} {
+	for _, k := range []string{"mod", "tamano", "posicion", "charla", "charla_cada", "horas_tranquilas"} {
 		v, ok := cambios[k]
 		if !ok {
 			continue

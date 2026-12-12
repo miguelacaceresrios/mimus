@@ -18,7 +18,9 @@ Write-Host "`n  Mimus  ·  instalador`n" -ForegroundColor Magenta
 
 # 1. El código: esta carpeta si es el repo; si no, el zip de GitHub.
 $repo = $PSScriptRoot
-if (-not $repo -or -not (Test-Path (Join-Path $repo 'cmd\mimus'))) {
+# Vale una copia del repo (con cmd\mimus) o el zip publicado (con bin\mimus.exe).
+$local = $repo -and ((Test-Path (Join-Path $repo 'cmd\mimus')) -or (Test-Path (Join-Path $repo 'bin\mimus.exe')))
+if (-not $local) {
   $tmp = Join-Path $env:TEMP "mimus-instalar-$PID"
   New-Item -ItemType Directory -Force $tmp | Out-Null
   Write-Host '  Descargando Mimus...'

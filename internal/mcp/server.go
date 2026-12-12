@@ -36,6 +36,8 @@ type Servidor struct {
 	Activo func() string
 	// Cambiar aplica un cambio de personaje a todo Mimus (agente incluido).
 	Cambiar func(id string) error
+	// Silencio indica si toca callar (no molestar, horas tranquilas...).
+	Silencio func() (bool, string)
 
 	mu       sync.Mutex
 	m        *mod.Mod
@@ -521,7 +523,13 @@ func (s *Servidor) mostrar(texto, emocion string) error {
 	m := s.m
 	s.mu.Unlock()
 	// El no molestar también manda sobre Claude: no se muestra nada.
-	if ocupado, _ := sistema.NoMolestar(filepath.Join(filepath.Dir(s.ModsDir), "datos")); ocupado {
+	silencio := s.Silencio
+	if silencio == nil {
+		silencio = func() (bool, string) {
+			return sistema.NoMolestar(filepath.Join(filepath.Dir(s.ModsDir), "datos"), "")
+		}
+	}
+	if ocupado, _ := silencio(); ocupado {
 		return nil
 	}
 	return m.Hablar(texto, emocion, false)

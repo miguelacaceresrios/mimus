@@ -118,6 +118,7 @@ func ejecutar(args []string) error {
 		}
 		srv.Activo = func() string { return modActivo("") }
 		srv.Cambiar = cambiarGlobal
+		srv.Silencio = noMolestar
 		return srv.Servir(os.Stdin, os.Stdout)
 	}
 	fmt.Fprintln(os.Stderr, uso)
@@ -171,6 +172,8 @@ type Config struct {
 	Posicion   string `toml:"posicion"`    // abajo-derecha, abajo-centro...
 	Tamano     string `toml:"tamano"`      // pequeno | novela
 	CharlaCada string `toml:"charla_cada"` // "30m", "1h"...
+	// Silencio fijo cada día, p. ej. "23:00-08:00".
+	HorasTranquilas string `toml:"horas_tranquilas"`
 }
 
 // Tamaños predefinidos del diálogo.

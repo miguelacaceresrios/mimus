@@ -265,7 +265,7 @@ func cmdFondo(args []string) error {
 					switch ev {
 					case "clic", hablar:
 						decir("charla", nil)
-					case escribir:
+					case escribir, "atajo":
 						// Proceso aparte: el chat no bloquea los avisos.
 						if exe, err := exeFondo(); err != nil {
 							logger.Println("chat:", err)

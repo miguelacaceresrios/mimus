@@ -45,7 +45,7 @@ func AbrirChat(c Chat) error { return fmt.Errorf("el chat solo funciona en Windo
 
 type ColoresMenu struct{ Fondo, Texto, Acento string }
 
-type Opcion struct{ Valor, Texto string }
+type Opcion struct{ Valor, Texto, Imagen string }
 
 type Ajustes struct {
 	Dialogo

@@ -13,6 +13,10 @@ charla = true
 # Intervalo de las frases espontáneas (por ejemplo "30m" o "1h").
 # charla_cada = "30m"
 
+# Silencio diario: sin avisos ni charla en este horario. Las alarmas y tareas
+# esperan y se muestran al terminar.
+# horas_tranquilas = "23:00-08:00"
+
 # Tamaño del diálogo: pequeno | novela.
 # tamano = "pequeno"
 

@@ -127,6 +127,33 @@ if ($env:MIMUS_MENU_ABRIR) {
   $menu.Show([int]$xy[0], [int]$xy[1])
 }
 
+# Atajo global Ctrl+Alt+M: abre el chat desde cualquier ventana.
+Add-Type -ReferencedAssemblies System.Windows.Forms -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+public class MimusAtajo : NativeWindow {
+  [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint mods, uint vk);
+  [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
+  public event Action Pulsado;
+  public bool Activo;
+  public MimusAtajo(uint mods, uint vk) {
+    CreateHandle(new CreateParams());
+    Activo = RegisterHotKey(Handle, 1, mods | 0x4000, vk);
+  }
+  protected override void WndProc(ref Message m) {
+    if (m.Msg == 0x0312 && Pulsado != null) Pulsado();
+    base.WndProc(ref m);
+  }
+  public void Soltar() { UnregisterHotKey(Handle, 1); DestroyHandle(); }
+}
+"@
+$atajo = $null
+if ($env:MIMUS_ATAJO -ne 'no') {
+  $atajo = [MimusAtajo]::new(3, 0x4D)  # MOD_ALT | MOD_CONTROL, tecla M
+  if ($atajo.Activo) { $atajo.add_Pulsado({ Enviar 'atajo' }) }
+}
+
 $padre = [int]$env:MIMUS_PADRE
 $reloj = [Windows.Forms.Timer]::new(); $reloj.Interval = 2000
 $reloj.Add_Tick({
@@ -136,6 +163,7 @@ $reloj.Add_Tick({
 })
 $reloj.Start()
 [Windows.Forms.Application]::Run()
+if ($atajo) { $atajo.Soltar() }
 $ni.Visible = $false
 $ni.Dispose()
 `
@@ -187,7 +215,7 @@ func NuevaBandeja(nombre, icono string, opciones []string, colores ColoresMenu) 
 		sc := bufio.NewScanner(out)
 		for sc.Scan() {
 			l := strings.TrimSpace(sc.Text())
-			if l == "clic" {
+			if l == "clic" || l == "atajo" {
 				ev <- l
 			} else if o, ok := strings.CutPrefix(l, "menu:"); ok {
 				ev <- o
