@@ -28,6 +28,9 @@ const uso = `uso:
   mimus fondo detener | estado
   mimus inicio activar | desactivar | estado   arrancar con Windows en segundo plano
 
+  mimus instalar [-sin-inicio] [-no-abrir]   instala en %LOCALAPPDATA%\Mimus y lo arranca
+  mimus desinstalar [-todo]
+
   mimus alarma [-repetir diaria|laborables] <HH:MM> [mensaje]
   mimus alarma -en 25m [mensaje]
   mimus tarea [-en 2h | -vence "2026-12-10 18:00"] <texto>
@@ -65,6 +68,10 @@ func ejecutar(args []string) error {
 		return nil
 	case "fondo", "mascota":
 		return cmdFondo(resto)
+	case "instalar":
+		return cmdInstalar(resto)
+	case "desinstalar":
+		return cmdDesinstalar(resto)
 	case "inicio":
 		return cmdInicio(resto)
 	case "alarma":

@@ -134,6 +134,23 @@ if ($hayImagen) {
   $bmp.BeginInit(); $bmp.CacheOption = 'OnLoad'; $bmp.UriSource = [Uri]::new($env:MIMUS_IMAGEN); $bmp.EndInit()
   $sprite.Source = $bmp
   if ($env:MIMUS_FX_AURA) { $sprite.Effect = Resplandor $env:MIMUS_FX_AURA 32 }
+  # Parpadeo opcional: <emocion>_parpadeo.png junto a la imagen, cada 3-6 s.
+  $rutaParpadeo = [IO.Path]::Combine([IO.Path]::GetDirectoryName($env:MIMUS_IMAGEN), [IO.Path]::GetFileNameWithoutExtension($env:MIMUS_IMAGEN) + '_parpadeo.png')
+  if (-not $env:MIMUS_CAPTURA -and (Test-Path -LiteralPath $rutaParpadeo)) {
+    $cerrado = [Windows.Media.Imaging.BitmapImage]::new()
+    $cerrado.BeginInit(); $cerrado.CacheOption = 'OnLoad'; $cerrado.UriSource = [Uri]::new($rutaParpadeo); $cerrado.EndInit()
+    $azar = [Random]::new()
+    $ojos = [Windows.Threading.DispatcherTimer]::new()
+    $ojos.Interval = [TimeSpan]::FromMilliseconds($azar.Next(3000, 6000))
+    $ojos.Add_Tick({
+      if ($sprite.Source -eq $bmp) {
+        $sprite.Source = $cerrado; $ojos.Interval = [TimeSpan]::FromMilliseconds(140)
+      } else {
+        $sprite.Source = $bmp; $ojos.Interval = [TimeSpan]::FromMilliseconds($azar.Next(3000, 6000))
+      }
+    })
+    $ojos.Start()
+  }
   $sprite.Height = $spriteAlto
   $sprite.Width = [Math]::Min($spriteAlto * $bmp.PixelWidth / [Math]::Max(1, $bmp.PixelHeight), $ancho * 0.45)
   $sprite.HorizontalAlignment = if ($izq) { 'Left' } else { 'Right' }
@@ -371,6 +388,12 @@ $win.Add_ContentRendered({
       $a.EasingFunction = [Windows.Media.Animation.SineEase]::new()
       (& $f 'SpriteEscala').BeginAnimation($p, $a)
     }
+  } elseif ($hayImagen -and -not $env:MIMUS_CAPTURA) {
+    # Respiración: un vaivén vertical apenas perceptible mientras habla.
+    $a = [Windows.Media.Animation.DoubleAnimation]::new(1, 1.012, [Windows.Duration]::new([TimeSpan]::FromMilliseconds(1700)))
+    $a.AutoReverse = $true; $a.RepeatBehavior = [Windows.Media.Animation.RepeatBehavior]::Forever
+    $a.EasingFunction = [Windows.Media.Animation.SineEase]::new()
+    (& $f 'SpriteEscala').BeginAnimation([Windows.Media.ScaleTransform]::ScaleYProperty, $a)
   }
   if ($temblor -gt 0) { $vibra.Start() }
   # La marca y la onomatopeya entran de golpe, con un pequeño rebote.

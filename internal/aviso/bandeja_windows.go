@@ -17,6 +17,8 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 
+# UTF-8 explícito: si no, "mañana" o "♡" llegan rotos y el clic no coincide.
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 function Enviar($t) { [Console]::Out.WriteLine($t); [Console]::Out.Flush() }
 
 # Icono: la parte de arriba de la imagen (la cara) en 32x32; si no hay, uno genérico.

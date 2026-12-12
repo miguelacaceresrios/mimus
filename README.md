@@ -23,20 +23,29 @@
 
 ## Empezar
 
-Necesitas **Windows 10/11** y [Go 1.22+](https://go.dev/dl/) para compilarlo.
+Necesitas **Windows 10/11** y [Go 1.22+](https://go.dev/dl/) (`winget install GoLang.Go`). Pega esto en PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/miguelacaceresrios/mimus/master/instalar.ps1 | iex
+```
+
+O descarga el repo y haz doble clic en **`instalar.cmd`**. El instalador compila Mimus, lo copia a `%LOCALAPPDATA%\Mimus` (sin permisos de administrador), crea el acceso en el menú Inicio, lo deja arrancando con Windows y lo abre.
+
+Listo: el personaje te saluda y su icono aparece junto al reloj (si no lo ves, está bajo la flecha **^**). Para quitarlo: `mimus desinstalar` (tus datos se quedan; `-todo` los borra también).
+
+<details>
+<summary>Instalación manual (para desarrollar)</summary>
 
 ```powershell
 git clone https://github.com/miguelacaceresrios/mimus.git
 cd mimus
 copy mimus.toml.ejemplo mimus.toml
-
 go build -o bin/mimus.exe ./cmd/mimus
 go build -ldflags -H=windowsgui -o bin/mimusw.exe ./cmd/mimus
-
 bin\mimus fondo -separar
 ```
 
-Listo: el personaje te saluda y su icono aparece junto al reloj (si no lo ves, está bajo la flecha **^**).
+</details>
 
 ## Cómo se usa
 
@@ -94,15 +103,15 @@ Para compartirlo: `mimus mod empaquetar luna` crea un `.zip`, y `mimus mod insta
 **MCP.** Para que Claude pueda avisarte, poner alarmas y crear tareas a través del personaje:
 
 ```powershell
-claude mcp add --scope user mimus -- C:/ruta/a/mimus/bin/mimus.exe mcp
+claude mcp add --scope user mimus -- %LOCALAPPDATA%/Mimus/bin/mimus.exe mcp
 ```
 
 **Hooks.** Para que te avise cuando Claude termina o pide permiso, en `~/.claude/settings.json`:
 
 ```json
 "hooks": {
-  "Stop": [{ "hooks": [{ "type": "command", "command": "C:/ruta/a/mimus/bin/mimus.exe decir claude.listo" }] }],
-  "Notification": [{ "matcher": "permission_prompt", "hooks": [{ "type": "command", "command": "C:/ruta/a/mimus/bin/mimus.exe decir claude.permiso" }] }]
+  "Stop": [{ "hooks": [{ "type": "command", "command": "%LOCALAPPDATA%/Mimus/bin/mimus.exe decir claude.listo" }] }],
+  "Notification": [{ "matcher": "permission_prompt", "hooks": [{ "type": "command", "command": "%LOCALAPPDATA%/Mimus/bin/mimus.exe decir claude.permiso" }] }]
 }
 ```
 
@@ -200,8 +209,8 @@ go run github.com/akavel/rsrc@v0.10.2 -ico recursos/mimus.ico -o cmd/mimus/rsrc_
 - [x] Personajes con herencia, creación y revisión de mods
 - [x] Claude Code: chat con streaming, MCP y hooks
 - [x] Ajustes, no molestar e historial
-- [ ] Animaciones en reposo (parpadeo, respiración)
-- [ ] Instalador
+- [x] Animaciones en reposo (parpadeo, respiración)
+- [x] Instalador
 - [ ] Voz por personaje
 - [ ] Galería de personajes
 

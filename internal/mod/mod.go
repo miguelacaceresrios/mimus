@@ -397,7 +397,7 @@ func (m *Mod) ListaEmociones() []string {
 		ents, _ := os.ReadDir(filepath.Join(x.Dir, "img", "emociones"))
 		for _, e := range ents {
 			n := strings.TrimSuffix(e.Name(), filepath.Ext(e.Name()))
-			if !e.IsDir() && nombreEmocion.MatchString(n) {
+			if !e.IsDir() && nombreEmocion.MatchString(n) && !strings.HasSuffix(n, "_parpadeo") {
 				set[n] = true
 			}
 		}

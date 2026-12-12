@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -487,6 +488,10 @@ func (s *Servidor) mostrar(texto, emocion string) error {
 	s.mu.Lock()
 	m := s.m
 	s.mu.Unlock()
+	// El no molestar también manda sobre Claude: no se muestra nada.
+	if ocupado, _ := sistema.NoMolestar(filepath.Join(filepath.Dir(s.ModsDir), "datos")); ocupado {
+		return nil
+	}
 	return m.Hablar(texto, emocion, false)
 }
 

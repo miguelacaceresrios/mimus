@@ -90,6 +90,7 @@ Eventos: `saludo.inicio`, `charla`, `alarma.disparo`, `alarma.perdida`, `tarea.v
 - PNG con fondo transparente, todos del mismo tamaño y encuadre (si no, el personaje "salta" al cambiar de emoción).
 - `mimus sprites -mod luna <carpeta>` procesa una carpeta con archivos nombrados por emoción (`feliz.png`, `triste.jpg`, `icono.png`...): quita el fondo liso, recorta y los copia al mod. Con `-desvanecer 60` difumina el borde de abajo si la imagen está cortada.
 - Si quedan zonas del fondo encerradas (entre el pelo, por ejemplo): `mimus sprite -huecos entrada.png diagnostico.png` y luego `-borrar 2,5`.
+- **Parpadeo (opcional):** pon `<emocion>_parpadeo.png` junto a la imagen de la emoción (mismo tamaño, ojos cerrados) y el personaje parpadeará cada 3-6 s mientras habla. Si no hay, simplemente no parpadea. Además, todo sprite "respira" con un vaivén sutil, salvo que la emoción tenga `latido`.
 - Comparte solo imágenes que puedas compartir: arte propio o con permiso del autor.
 
 ## Probar y compartir

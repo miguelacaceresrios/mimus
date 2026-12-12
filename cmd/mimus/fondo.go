@@ -287,7 +287,6 @@ func cmdFondo(args []string) error {
 							logger.Println("silencio:", err)
 						} else {
 							logger.Println("no molestar desactivado")
-							decir("charla", nil)
 						}
 					case verHistorial:
 						if exe, err := exeFondo(); err != nil {
@@ -313,6 +312,8 @@ func cmdFondo(args []string) error {
 					case salir:
 						logger.Println("cerrado desde la bandeja")
 						stop()
+					default:
+						logger.Printf("bandeja: opción no reconocida %q", ev)
 					}
 				}
 			}()
