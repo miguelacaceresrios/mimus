@@ -524,15 +524,28 @@ func MostrarDialogo(d Dialogo, esperar bool) error {
 	}
 	if esperar {
 		if out, err := cmd.CombinedOutput(); err != nil {
+			respaldo(d)
 			return fmt.Errorf("%w: %s", err, out)
 		}
 		return nil
 	}
 	if err := cmd.Start(); err != nil {
+		respaldo(d)
 		return err
 	}
-	go cmd.Wait()
+	go func() {
+		if err := cmd.Wait(); err != nil {
+			respaldo(d)
+		}
+	}()
 	return nil
+}
+
+// respaldo muestra el mensaje como notificación de Windows cuando el diálogo
+// falla, para que el aviso no se pierda. El detalle queda en el registro.
+func respaldo(d Dialogo) {
+	texto := strings.ReplaceAll(d.Texto, "||", " ")
+	Mostrar(d.Nombre, texto, d.Imagen)
 }
 
 // Preguntar muestra el diálogo con opciones y devuelve la elegida
@@ -544,6 +557,7 @@ func Preguntar(d Dialogo) (int, error) {
 	}
 	out, err := cmd.Output()
 	if err != nil {
+		respaldo(d)
 		return -1, err
 	}
 	for _, l := range strings.Split(string(out), "\n") {

@@ -57,6 +57,12 @@ func cmdInstalar(args []string) error {
 	if err := os.MkdirAll(binDst, 0o755); err != nil {
 		return err
 	}
+	// Restos de actualizaciones anteriores (exe que estaban en uso).
+	if viejos, _ := filepath.Glob(filepath.Join(binDst, "*.viejo-*")); len(viejos) > 0 {
+		for _, v := range viejos {
+			os.Remove(v)
+		}
+	}
 	for _, n := range []string{"mimus.exe", "mimusw.exe"} {
 		src := filepath.Join(filepath.Dir(exe), n)
 		if _, err := os.Stat(src); err != nil {
