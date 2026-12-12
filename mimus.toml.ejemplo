@@ -1,9 +1,28 @@
-# Copia este archivo como mimus.toml y ajústalo.
+# Configuración de Mimus.
+#
+# Copiar como mimus.toml junto a la carpeta mods/. El instalador lo hace
+# automáticamente. La ventana de Ajustes modifica este archivo y conserva los
+# comentarios. Las claves omitidas usan el valor definido por el personaje.
 
-mod = "michi"   # personaje: cualquier carpeta de mods/ (michi viene incluido)
-charla = true    # false = solo avisos, sin charla periódica
+# Personaje activo: nombre de una carpeta de mods/.
+mod = "michi"
 
-# Procesos a vigilar: avisa si se caen o si pasan de cierta RAM.
+# Frases espontáneas. Con false solo se muestran avisos.
+charla = true
+
+# Intervalo de las frases espontáneas (por ejemplo "30m" o "1h").
+# charla_cada = "30m"
+
+# Tamaño del diálogo: pequeno | novela.
+# tamano = "pequeno"
+
+# Posición del diálogo: abajo-derecha | abajo-izquierda | abajo-centro |
+# arriba-derecha | arriba-izquierda.
+# posicion = "abajo-derecha"
+
+# Procesos vigilados. Se notifica si el proceso se cierra y, si se indica
+# ram_max_mb, cuando supera ese consumo de memoria.
+#
 # [[vigilar]]
 # proceso = "obs64.exe"
 # ram_max_mb = 3000
