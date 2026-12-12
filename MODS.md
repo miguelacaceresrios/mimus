@@ -1,66 +1,65 @@
-# Crear personajes para Mimus
+# Guía de personajes
 
-Un personaje es una carpeta en `mods/`. No hace falta programar: todo se define en archivos de texto (TOML) e imágenes.
+Un personaje de Mimus es una carpeta dentro de `mods/` compuesta por archivos TOML e imágenes. Los personajes no contienen código ejecutable.
 
-## En 4 pasos
+## Flujo de trabajo
 
+```powershell
+mimus mod nuevo -nombre "Luna" luna      # genera mods/luna con plantillas comentadas
+mimus sprites -mod luna imagenes\        # recorta fondos y copia los sprites al mod
+mimus mod revisar luna                   # valida el personaje
 ```
-mimus mod nuevo -nombre "Luna" luna      # crea mods/luna/ lista para editar
-# edita mods/luna/mod.toml y mods/luna/frases.toml
-mimus sprites -mod luna mis-imagenes/   # recorta fondos y coloca los sprites
-mimus mod revisar luna                  # te dice qué falta o qué está mal
-```
 
-Después elígelo desde el icono junto al reloj: **Personaje → Luna**.
+Tras editar `mod.toml` y `frases.toml`, el personaje se activa desde el menú de la bandeja (Personaje) o desde Ajustes.
 
-Para partir de otro personaje en vez de `base`, usa `-hereda michi`. Todo lo que no cambies se hereda: frases, estilo, efectos, textos e imágenes.
+Por defecto un personaje nuevo hereda de `base`. Con `-hereda <id>` puede partir de otro personaje. Todo lo que no se redefina se hereda: frases, estilo, efectos, textos e imágenes.
 
 ## Estructura
 
-```
+```text
 mods/luna/
-├── mod.toml            personalidad, estilo, efectos, textos
-├── frases.toml         lo que dice en cada evento
+├── mod.toml            metadatos, personalidad, estilo, efectos y textos
+├── frases.toml         frases por evento
 ├── LEEME.md
 └── img/
-    ├── icono.png       icono junto al reloj (se usa la parte de arriba)
-    ├── emociones/      un PNG por emoción: neutral.png, feliz.png...
+    ├── icono.png       icono de la bandeja
+    ├── emociones/      un PNG por emoción (neutral.png, feliz.png, ...)
     └── marcas/         marcas propias (opcional)
 ```
 
 ## mod.toml
 
-| Sección | Para qué sirve |
-|---|---|
-| `[personaje]` | `descripcion` (cómo es y cómo habla; Claude la usa en avisos y en el chat), `apodo` (cómo te llama), `muletillas`. |
-| `[mascota]` | `charla_cada`: cada cuánto habla solo. |
-| `[emociones]` | Nombre de la emoción y cuándo usarla. Claude elige con esta lista. |
-| `[estilo]` | Colores, fuente, tamaño y posición del diálogo. Todas las opciones están comentadas en `mods/base/mod.toml`. |
-| `[efectos.<emocion>]` | Animaciones y marcas por emoción (ver abajo). |
-| `[textos]` | Textos del menú, el chat y los botones. `mimus mod nuevo` los lista todos. |
+| Sección | Contenido |
+| --- | --- |
+| `[personaje]` | `descripcion`: personalidad y forma de hablar; Claude la usa en avisos y en el chat. `apodo`: cómo se dirige al usuario. `muletillas`. |
+| `[mascota]` | `charla_cada`: intervalo de las frases espontáneas. |
+| `[emociones]` | Nombre de cada emoción y cuándo usarla. Claude elige a partir de esta lista. |
+| `[estilo]` | Colores, fuente, tamaño y posición del diálogo. Las opciones están documentadas en `mods/base/mod.toml`. |
+| `[efectos.<emocion>]` | Animaciones y marcas por emoción. |
+| `[textos]` | Textos del menú, el chat y los botones. `mimus mod nuevo` incluye la lista completa. |
 
-Los textos admiten `{nombre}` y `{apodo}`.
+Los textos admiten las variables `{nombre}` y `{apodo}`.
 
 ### Efectos por emoción
 
 ```toml
 [efectos.enojada]
-sacudida = 14          # px que se sacude la caja al aparecer
-temblor = 0.5          # px de temblor continuo del texto
-salto = 12             # px de rebote del sprite
-latido = 2             # % de pulso del sprite
-velocidad = 1.4        # >1 escribe más lento
+sacudida = 14          # desplazamiento de la caja al aparecer (px)
+temblor = 0.5          # temblor continuo del texto (px)
+salto = 12             # rebote del sprite (px)
+latido = 2             # pulso del sprite (%)
+velocidad = 1.4        # factor de velocidad de escritura (>1 es más lento)
 brillo = "#FF6B6B"     # resplandor del texto
 color = "#FFD0D0"      # color del texto
 aura = "#B0002A"       # resplandor del sprite
 marca = "enojo"        # img/marcas/enojo.png sobre el sprite
-marca_x = 0.8          # centro de la marca (fracción del ancho del sprite)
-marca_y = 0.12         # (fracción del alto)
+marca_x = 0.8          # centro horizontal de la marca (fracción del ancho del sprite)
+marca_y = 0.12         # centro vertical de la marca (fracción del alto)
 marca_tam = 0.24       # ancho de la marca (fracción del ancho del sprite)
-onomatopeya = "¡Fsss!" # aparece de golpe junto al personaje
+onomatopeya = "¡Fsss!" # texto breve junto al personaje (máx. 14 caracteres)
 ```
 
-Para **apagar** algo heredado del padre: `"ninguno"` en colores, marca u onomatopeya, y `-1` en números (por ejemplo `sacudida = -1`). Un valor vacío o `0` significa "heredar".
+Herencia de efectos: un valor vacío o `0` hereda el del padre. Para desactivar un valor heredado se usa `"ninguno"` en colores, marca u onomatopeya, y `-1` en valores numéricos.
 
 Marcas incluidas en `base`: `enojo`, `sudor`, `lineas`, `brillos`, `corazones`, `sorpresa`.
 
@@ -69,37 +68,49 @@ Marcas incluidas en `base`: `enojo`, `sudor`, `lineas`, `brillos`, `corazones`, 
 ```toml
 [charla]
 lineas = [
-  "Frase normal, {apodo}.",
+  "Frase sin emoción explícita, {apodo}.",
   { texto = "Frase con emoción propia.", emocion = "feliz" },
 ]
 
 [alarma.disparo]
-emocion = "neutral"    # emoción por defecto de este evento
+emocion = "neutral"    # emoción por defecto del evento
 lineas = ["Son las {hora}. {mensaje}"]
 ```
 
 - Cada evento elige una frase al azar.
 - `charla.manana`, `charla.tarde` y `charla.noche` se usan según la hora; si no existen, se usa `charla`.
-- Separa el texto con `||` para tener varias páginas.
-- Variables: `{nombre}`, `{apodo}`, `{hora}` y `{muletilla}` en cualquier evento. Algunos eventos traen las suyas: `{mensaje}`, `{tarea}`, `{proceso}`, `{ram}`.
+- `||` divide una frase en varias páginas.
+- Variables generales: `{nombre}`, `{apodo}`, `{hora}`, `{muletilla}`. Variables por evento: `{mensaje}`, `{tarea}`, `{proceso}`, `{ram}`.
 
-Eventos: `saludo.inicio`, `charla`, `alarma.disparo`, `alarma.perdida`, `tarea.vence`, `proceso.caido`, `proceso.ram_alta`, `claude.listo`, `claude.permiso`, `claude.error`.
+| Evento | Cuándo ocurre |
+| --- | --- |
+| `saludo.inicio` | Al iniciar el agente. |
+| `charla` | Frases espontáneas y clic en el icono. |
+| `alarma.disparo` | Una alarma llega a su hora. |
+| `alarma.perdida` | Una alarma venció con el equipo apagado. |
+| `tarea.vence` | Una tarea llega a su fecha límite. |
+| `proceso.caido` | Un proceso vigilado se cerró. |
+| `proceso.ram_alta` | Un proceso vigilado superó su límite de memoria. |
+| `claude.listo` | Claude Code terminó (hook). |
+| `claude.permiso` | Claude Code solicita permiso (hook). |
+| `claude.error` | Error en la integración con Claude. |
 
 ## Sprites
 
-- PNG con fondo transparente, todos del mismo tamaño y encuadre (si no, el personaje "salta" al cambiar de emoción).
-- `mimus sprites -mod luna <carpeta>` procesa una carpeta con archivos nombrados por emoción (`feliz.png`, `triste.jpg`, `icono.png`...): quita el fondo liso, recorta y los copia al mod. Con `-desvanecer 60` difumina el borde de abajo si la imagen está cortada.
-- Si quedan zonas del fondo encerradas (entre el pelo, por ejemplo): `mimus sprite -huecos entrada.png diagnostico.png` y luego `-borrar 2,5`.
-- **Parpadeo (opcional):** pon `<emocion>_parpadeo.png` junto a la imagen de la emoción (mismo tamaño, ojos cerrados) y el personaje parpadeará cada 3-6 s mientras habla. Si no hay, simplemente no parpadea. Además, todo sprite "respira" con un vaivén sutil, salvo que la emoción tenga `latido`.
-- Comparte solo imágenes que puedas compartir: arte propio o con permiso del autor.
+- Formato PNG con fondo transparente. Todos los sprites deben tener el mismo tamaño y encuadre para evitar saltos al cambiar de emoción.
+- `mimus sprites -mod <id> <carpeta>` procesa una carpeta con archivos nombrados por emoción (`feliz.png`, `triste.jpg`, `icono.png`, ...): elimina el fondo uniforme, recorta y copia el resultado al mod. `-desvanecer 60` difumina el borde inferior de imágenes cortadas.
+- Para eliminar zonas de fondo encerradas: `mimus sprite -huecos entrada.png diagnostico.png` identifica las regiones y `-borrar 2,5` las elimina.
+- Parpadeo (opcional): un archivo `<emocion>_parpadeo.png` junto a la imagen de la emoción, con el mismo tamaño y los ojos cerrados. El personaje parpadea cada 3 a 6 segundos mientras el diálogo está visible.
+- Todos los sprites tienen una animación de respiración sutil, salvo en emociones con `latido`.
+- Solo deben distribuirse imágenes propias o con permiso de su autor.
 
-## Probar y compartir
+## Prueba y distribución
 
-```
-mimus mod revisar luna                              # errores y sugerencias
-mimus vista -mod luna -emocion feliz prueba.png     # captura del diálogo
-mimus decir -mod luna charla                        # que hable ahora
-mimus chat -mod luna                                # chat con Claude con su voz
-mimus mod empaquetar luna                           # luna.zip listo para compartir
-mimus mod instalar luna.zip                         # (o una URL https)
+```powershell
+mimus mod revisar luna                              # errores y advertencias
+mimus vista -mod luna -emocion feliz prueba.png     # renderiza el diálogo a PNG
+mimus decir -mod luna charla                        # muestra una frase
+mimus chat -mod luna                                # chat con Claude usando el personaje
+mimus mod empaquetar luna                           # genera luna.zip
+mimus mod instalar luna.zip                         # instala desde archivo o URL https
 ```
