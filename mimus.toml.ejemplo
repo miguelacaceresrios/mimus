@@ -1,0 +1,12 @@
+# Copia este archivo como mimus.toml y ajústalo.
+
+mod = "michi"   # personaje: cualquier carpeta de mods/ (michi viene incluido)
+charla = true    # false = solo avisos, sin charla periódica
+
+# Procesos a vigilar: avisa si se caen o si pasan de cierta RAM.
+# [[vigilar]]
+# proceso = "obs64.exe"
+# ram_max_mb = 3000
+#
+# [[vigilar]]
+# proceso = "node.exe"

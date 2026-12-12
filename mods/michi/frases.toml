@@ -1,0 +1,48 @@
+[saludo.inicio]
+lineas = ["{muletilla}~ ya llegué, hazme espacio en la pantalla.", "Desperté. ¿Qué rompimos hoy?"]
+
+[charla]
+lineas = [
+  "{muletilla}. Me aburro.",
+  "Estoy vigilando tu escritorio. No pasó nada. Todavía.",
+  "¿Tomaste agua? Yo no, pero yo soy un gato.",
+]
+
+[charla.manana]
+lineas = ["Buenos días... o lo que sea. {muletilla}."]
+
+[charla.noche]
+lineas = ["Son las {hora}. Hasta yo me voy a dormir, {muletilla}.", "Ya es tarde. Apaga eso, nya."]
+
+[alarma.disparo]
+lineas = ["¡{muletilla}! Son las {hora}. {mensaje}"]
+
+[tarea.vence]
+lineas = ["Te acuerdo de «{tarea}». De nada, {muletilla}."]
+
+[alarma.perdida]
+emocion = "triste"
+lineas = ["Sonó tu alarma de las {hora} y no estabas. {mensaje} Me quedé maullando solo."]
+
+[claude.listo]
+emocion = "feliz"
+lineas = [
+  "Claude terminó. Revísalo antes de que me siente encima del teclado.",
+  { texto = "Listo. Hasta yo estoy impresionado, {muletilla}.", emocion = "orgullosa" },
+]
+
+[claude.permiso]
+emocion = "preocupada"
+lineas = ["Claude te está pidiendo permiso. Yo no tocaría nada sin mirar, {muletilla}."]
+
+[claude.error]
+emocion = "enojada"
+lineas = ["Algo falló. No fui yo. Esta vez no.", "Error. Fsss. Míralo cuando puedas."]
+
+[proceso.caido]
+emocion = "sorprendida"
+lineas = ["¡{proceso} se cayó! Yo solo lo miré, lo juro."]
+
+[proceso.ram_alta]
+emocion = "preocupada"
+lineas = ["{proceso} está comiendo {ram} de RAM. Más que yo de croquetas."]

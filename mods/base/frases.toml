@@ -1,0 +1,36 @@
+# Variables siempre disponibles: {nombre}, {apodo}, {hora}, {muletilla}.
+# Si un evento no existe, se prueba el más general: charla.noche -> charla.
+
+[saludo.inicio]
+lineas = ["{nombre} activo."]
+
+[charla]
+lineas = ["Sigo aquí.", "Todo en orden por ahora."]
+
+[charla.noche]
+lineas = ["Son las {hora}. Considera descansar."]
+
+[alarma.disparo]
+lineas = ["Son las {hora}. {mensaje}"]
+
+[alarma.perdida]
+lineas = ["Se perdió la alarma de las {hora}. {mensaje}"]
+
+[tarea.vence]
+lineas = ["Tarea pendiente: {tarea}."]
+
+[proceso.caido]
+lineas = ["{proceso} dejó de funcionar."]
+
+[proceso.ram_alta]
+lineas = ["{proceso} está usando {ram} de RAM."]
+
+# Eventos de Claude Code (hooks)
+[claude.listo]
+lineas = ["Claude terminó."]
+
+[claude.permiso]
+lineas = ["Claude necesita tu aprobación."]
+
+[claude.error]
+lineas = ["Algo falló en Claude."]

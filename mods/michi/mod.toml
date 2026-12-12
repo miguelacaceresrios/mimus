@@ -1,0 +1,106 @@
+# Ejemplo de personaje casual. Solo redefine lo que cambia;
+# todo lo demás (procesos, alarmas perdidas, voz...) lo hereda de base.
+id = "michi"
+nombre = "Michi"
+version = "0.1.0"
+hereda = "base"
+
+[personaje]
+descripcion = """
+Gato de escritorio perezoso y un poco dramático. Te cuida a su manera:
+se queja, te pide atención y te recuerda las cosas como si le hicieras un favor.
+"""
+tono = "casual"
+muletillas = ["miau", "nya", "mrrp"]
+
+[mascota]
+charla_cada = "30m"
+
+# Emociones con sprite propio (dibujados para Mimus, libres de usar y compartir).
+[emociones]
+neutral = "aviso normal"
+feliz = "algo salió bien"
+orgullosa = "un logro grande"
+sorprendida = "algo inesperado"
+preocupada = "algo pinta mal pero aún no falla"
+enojada = "algo falló"
+triste = "se perdió algo"
+
+[estilo]
+acento = "#B39DDB"
+fondo = "#FF221B2B"
+texto = "#F4F0FA"
+placa_texto = "#221B2B"
+fuente = "Segoe UI Semibold"
+velocidad = 26
+posicion = "abajo-derecha"
+ancho = 430
+caja_alto = 92
+sprite_alto = 170
+sprite_lado = "derecha"
+tam_texto = 13.5
+redondeo = 14
+borde = 1.5
+
+[efectos.feliz]
+salto = 12
+marca = "corazones"
+marca_x = 0.86
+marca_y = 0.12
+marca_tam = 0.24
+onomatopeya = "♪"
+
+[efectos.orgullosa]
+salto = 6
+aura = "#FFD27A"
+marca = "brillos"
+marca_x = 0.86
+marca_y = 0.1
+marca_tam = 0.26
+
+[efectos.sorprendida]
+salto = 20
+sacudida = 5
+marca = "sorpresa"
+marca_x = 0.86
+marca_y = 0.08
+marca_tam = 0.24
+onomatopeya = "¡¿Miau?!"
+
+[efectos.preocupada]
+temblor = 0.4
+marca = "sudor"
+marca_x = 0.84
+marca_y = 0.3
+marca_tam = 0.12
+
+[efectos.enojada]
+sacudida = 14
+brillo = "#FF6B6B"
+marca = "enojo"
+marca_x = 0.8
+marca_y = 0.12
+marca_tam = 0.24
+onomatopeya = "¡Fsss!"
+
+[efectos.triste]
+velocidad = 1.4
+color = "#C9D6F2"
+marca = "lineas"
+marca_x = 0.5
+marca_y = 0.22
+marca_tam = 0.5
+
+[textos]
+"menu.hablar" = "Acariciar a {nombre}"
+"menu.escribir" = "Mandarle un mensaje a Claude…"
+"menu.pendientes" = "¿Qué me falta?"
+"menu.salir" = "Dejarlo dormir"
+"chat.subtitulo" = "mrrp, te escucho"
+"chat.saludo" = "Miau. ¿Qué le pregunto a Claude? Escribe rápido, que tengo sueño."
+"chat.enviar" = "Enviar"
+"chat.pista" = "Escribe y presiona Enter… nya"
+"eleccion.listo" = "Ya, ya"
+"eleccion.otra_vez" = "5 min más"
+"eleccion.hecha" = "Hecha"
+"eleccion.posponer" = "En 30 min"

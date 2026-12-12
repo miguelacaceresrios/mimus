@@ -1,0 +1,15 @@
+/bin/
+*.exe
+*.db
+*.db-shm
+*.db-wal
+*.log
+/datos/
+/mimus.toml
+# Personajes personales (arte o personajes de terceros): solo en tu PC
+/mods/yuno/
+/mods/pana/
+/sprites-nuevos/
+
+# Generados
+*.tmp

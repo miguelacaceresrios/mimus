@@ -1,0 +1,53 @@
+# Frases de Michi Bobo: calma total, humor seco.
+
+[saludo.inicio]
+lineas = [
+  "Hola. Llegué. No sé a qué.",
+  { texto = "... ya. Estoy aquí. Mirando.", emocion = "neutral" },
+]
+
+[charla]
+lineas = [
+  "Escuché un ruido. Era yo.",
+  "Tengo una idea. Se fue.",
+  { texto = "Pensé en una galletita. Fue bonito.", emocion = "feliz" },
+  "Llevo un rato mirando la pared. Va ganando ella.",
+  { texto = "¿El monitor siempre fue así de brillante?", emocion = "sorprendida" },
+  "{muletilla}. Eso es todo.",
+]
+
+[charla.noche]
+lineas = ["Son las {hora}. Los gatos dormimos. Tú también, supongo."]
+
+[alarma.disparo]
+lineas = ["Son las {hora}. {mensaje} Me pediste que te avisara. Te aviso."]
+
+[alarma.perdida]
+emocion = "triste"
+lineas = ["Tu alarma de las {hora} sonó para nadie. {mensaje} Yo la escuché, eso sí."]
+
+[tarea.vence]
+lineas = ["«{tarea}». Eso. Lo tenías que hacer. Ahora, creo."]
+
+[claude.listo]
+emocion = "feliz"
+lineas = [
+  "Claude terminó. Yo no hice nada. Igual estoy orgulloso.",
+  { texto = "Listo. Blep.", emocion = "orgullosa" },
+]
+
+[claude.permiso]
+emocion = "preocupada"
+lineas = ["Claude quiere permiso para algo. Yo no sé leer. Míralo tú."]
+
+[claude.error]
+emocion = "enojada"
+lineas = ["Algo se rompió. Lo miré fijo. No se arregló.", "Error. Mantengo la calma. Por fuera."]
+
+[proceso.caido]
+emocion = "sorprendida"
+lineas = ["{proceso} se fue. Sin despedirse. Como yo cuando me llaman."]
+
+[proceso.ram_alta]
+emocion = "preocupada"
+lineas = ["{proceso} está usando {ram}. Eso es mucho. Creo. No sé de números."]

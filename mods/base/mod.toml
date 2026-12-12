@@ -1,0 +1,59 @@
+id = "base"
+nombre = "Base"
+version = "0.1.0"
+idioma = "es"
+
+# Contexto general: quién es y cómo habla. Los mods que heredan lo reemplazan.
+[personaje]
+descripcion = "Asistente neutro y breve. Avisa lo justo, sin adornos."
+tono = "neutro"
+
+[mascota]
+charla_cada = "45m" # cada cuánto habla solo; vacío o < 1m lo desactiva
+
+[voz]
+motor = "sistema" # clips | piper | sistema
+
+# Cómo se ve al hablar. Los mods que heredan pueden cambiar solo lo que quieran.
+[estilo]
+salida = "dialogo"     # dialogo (novela visual) | toast (notificación de Windows)
+acento = "#8FA3BF"     # borde y placa del nombre
+fondo = "#EB1A1D24"    # #AARRGGBB, admite transparencia
+texto = "#F2F4F8"
+fuente = "Segoe UI"
+velocidad = 28         # ms por letra
+placa_texto = "#FFFFFF" # color del nombre
+posicion = "abajo-derecha"  # abajo-centro | abajo-izquierda | arriba-derecha | arriba-izquierda
+ancho = 600            # ancho total en px
+caja_alto = 128        # alto del cuadro de texto
+sprite_alto = 300      # alto del personaje (-1 = sin personaje)
+sprite_lado = "derecha" # o "izquierda"
+redondeo = 16          # radio de las esquinas
+borde = 1.5            # grosor del borde
+tam_texto = 16         # tamaño de letra
+duracion_max = 12      # segundos máximos en pantalla tras escribir
+pausa = 220            # ms de pausa dramática tras . ! ? (la mitad tras , ; :)
+
+# Textos de la interfaz (menú del icono y chat). Cada mod puede cambiarlos;
+# los que no defina se heredan de aquí. Admiten {nombre} y {apodo}.
+[textos]
+"menu.hablar" = "Hablar con {nombre}"
+"menu.escribir" = "Escribirle a Claude…"
+"menu.pendientes" = "Pendientes"
+"menu.personaje" = "Personaje"
+"menu.historial" = "Historial…"
+"menu.ajustes" = "Ajustes…"
+"menu.silencio" = "No molestar"
+"menu.silencio_1h" = "Durante 1 hora"
+"menu.silencio_manana" = "Hasta mañana"
+"menu.reactivar" = "Volver a avisar"
+"menu.salir" = "Salir"
+"chat.subtitulo" = "chat con Claude"
+"chat.saludo" = "¿Qué le quieres preguntar a Claude?"
+"chat.enviar" = "Enviar"
+"chat.pista" = "Escribe y presiona Enter"
+# Botones de elección en alarmas y tareas.
+"eleccion.listo" = "Listo"
+"eleccion.otra_vez" = "Otra vez en 5 min"
+"eleccion.hecha" = "Hecha"
+"eleccion.posponer" = "En 30 min"
