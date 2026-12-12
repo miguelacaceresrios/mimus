@@ -328,7 +328,16 @@ func cmdFondo(args []string) error {
 // cambiarPersonaje guarda el mod elegido en mimus.toml, actualiza el arranque
 // con Windows si estaba activo y lanza un agente nuevo que espera a que este
 // termine.
+// cambiarPersonaje lo usa el propio agente: guarda y se relanza tras salir.
 func cambiarPersonaje(id string) error {
+	if err := guardarPersonaje(id); err != nil {
+		return err
+	}
+	return relanzar(id, os.Getpid())
+}
+
+// guardarPersonaje escribe mod = "id" en mimus.toml.
+func guardarPersonaje(id string) error {
 	ruta := filepath.Join(raiz(), "mimus.toml")
 	b, err := os.ReadFile(ruta)
 	if err != nil && !os.IsNotExist(err) {
@@ -341,19 +350,38 @@ func cambiarPersonaje(id string) error {
 	} else {
 		b = append([]byte(nuevo+"\n"), b...)
 	}
-	if err := os.WriteFile(ruta, b, 0o644); err != nil {
+	return os.WriteFile(ruta, b, 0o644)
+}
+
+// cambiarGlobal cambia de personaje desde fuera del agente (MCP): guarda la
+// elección y, si el agente está corriendo, lo reinicia con el nuevo.
+func cambiarGlobal(id string) error {
+	pid, corriendo := sistema.AgenteActivo(dirDatos())
+	if err := guardarPersonaje(id); err != nil {
 		return err
 	}
+	if !corriendo {
+		return nil
+	}
+	if _, err := sistema.Detener(dirDatos()); err != nil {
+		return err
+	}
+	return relanzar(id, pid)
+}
+
+// relanzar actualiza el arranque con Windows y abre el agente con id cuando
+// termine el proceso tras.
+func relanzar(id string, tras int) error {
 	exe, err := exeFondo()
 	if err != nil {
 		return err
 	}
 	if _, ok := sistema.Inicio(); ok {
-		if err := sistema.ActivarInicio(fmt.Sprintf(`"%s" fondo -mod %s`, exe, id)); err != nil {
+		if err := sistema.ActivarInicio(fmt.Sprintf(`"%s" fondo`, exe)); err != nil {
 			return err
 		}
 	}
-	return sistema.Separar(exe, "fondo", "-mod", id, "-tras", strconv.Itoa(os.Getpid()))
+	return sistema.Separar(exe, "fondo", "-mod", id, "-tras", strconv.Itoa(tras))
 }
 
 // resumenCorto cuenta lo pendiente en una frase para el diálogo.
@@ -465,7 +493,7 @@ func cmdInicio(args []string) error {
 			fmt.Fprintln(os.Stderr, "aviso: no encontré mimusw.exe; al iniciar sesión se verá una consola.")
 			fmt.Fprintln(os.Stderr, "  compílalo con: go build -ldflags -H=windowsgui -o bin/mimusw.exe ./cmd/mimus")
 		}
-		cmd := fmt.Sprintf(`"%s" fondo -mod %s`, exe, modPorDefecto())
+		cmd := fmt.Sprintf(`"%s" fondo`, exe)
 		if err := sistema.ActivarInicio(cmd); err != nil {
 			return err
 		}

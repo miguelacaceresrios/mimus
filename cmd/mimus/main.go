@@ -112,10 +112,12 @@ func ejecutar(args []string) error {
 		if err != nil {
 			return err
 		}
-		srv, err := mcp.Nuevo(dirMods(), *id, version, alm)
+		srv, err := mcp.Nuevo(dirMods(), modActivo(*id), version, alm)
 		if err != nil {
 			return err
 		}
+		srv.Activo = func() string { return modActivo("") }
+		srv.Cambiar = cambiarGlobal
 		return srv.Servir(os.Stdin, os.Stdout)
 	}
 	fmt.Fprintln(os.Stderr, uso)
@@ -209,6 +211,22 @@ func leerConfig() (Config, error) {
 		err = nil
 	}
 	return c, err
+}
+
+// modActivo devuelve el personaje que eligió el usuario (mimus.toml). Manda
+// sobre el -mod de hooks y MCP para que solo haya un personaje a la vez;
+// "pedido" solo se usa si mimus.toml no fija ninguno o con MIMUS_MOD.
+func modActivo(pedido string) string {
+	if m := os.Getenv("MIMUS_MOD"); m != "" {
+		return m
+	}
+	if c, err := leerConfig(); err == nil && c.Mod != "" {
+		return c.Mod
+	}
+	if pedido != "" {
+		return pedido
+	}
+	return mod.Base
 }
 
 func modPorDefecto() string {
@@ -334,6 +352,7 @@ func cmdDecir(args []string) error {
 	emocion := fs.String("emocion", "", "forzar una emoción (expresión)")
 	toast := fs.Bool("toast", false, "usar notificación de Windows en vez de diálogo")
 	esperar := fs.Bool("esperar", false, "esperar a que se cierre el diálogo")
+	fijo := fs.Bool("fijo", false, "usar -mod aunque el usuario haya elegido otro personaje")
 	fs.Parse(args)
 	if fs.NArg() < 1 {
 		return fmt.Errorf("falta el evento, p. ej. mimus decir tarea.vence tarea=\"pagar luz\"")
@@ -350,6 +369,9 @@ func cmdDecir(args []string) error {
 	if ocupado, motivo := noMolestar(); ocupado && !*consola {
 		fmt.Fprintf(os.Stderr, "no molestar (%s): se omite %s\n", motivo, fs.Arg(0))
 		return nil
+	}
+	if !*fijo {
+		*id = modActivo(*id)
 	}
 	m, err := cargarMod(*id)
 	if err != nil {

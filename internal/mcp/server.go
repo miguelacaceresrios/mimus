@@ -31,6 +31,12 @@ type Servidor struct {
 	Version string
 	Almacen *estado.Almacen
 
+	// Activo devuelve el personaje elegido por el usuario (mimus.toml). Si se
+	// define, el servidor lo sigue en cada llamada: un solo personaje a la vez.
+	Activo func() string
+	// Cambiar aplica un cambio de personaje a todo Mimus (agente incluido).
+	Cambiar func(id string) error
+
 	mu       sync.Mutex
 	m        *mod.Mod
 	salida   *json.Encoder
@@ -140,6 +146,7 @@ func (s *Servidor) atender(p peticion) (any, *errorRPC) {
 }
 
 func (s *Servidor) instrucciones() string {
+	s.sincronizar()
 	s.mu.Lock()
 	m := s.m
 	s.mu.Unlock()
@@ -247,6 +254,7 @@ func (s *Servidor) llamar(nombre string, raw json.RawMessage) (string, error) {
 	if len(raw) == 0 {
 		raw = json.RawMessage("{}")
 	}
+	s.sincronizar()
 	switch nombre {
 	case "avisar":
 		var a struct{ Mensaje, Emocion string }
@@ -434,6 +442,11 @@ func (s *Servidor) llamar(nombre string, raw json.RawMessage) (string, error) {
 			if err != nil {
 				return "", err
 			}
+			if s.Cambiar != nil {
+				if err := s.Cambiar(a.ID); err != nil {
+					return "", err
+				}
+			}
 			s.mu.Lock()
 			s.m = m
 			s.mu.Unlock()
@@ -441,6 +454,25 @@ func (s *Servidor) llamar(nombre string, raw json.RawMessage) (string, error) {
 		return s.describir(), nil
 	}
 	return "", fmt.Errorf("herramienta desconocida %q", nombre)
+}
+
+// sincronizar recarga el personaje si el usuario eligió otro desde el menú.
+func (s *Servidor) sincronizar() {
+	if s.Activo == nil {
+		return
+	}
+	id := s.Activo()
+	s.mu.Lock()
+	actual := s.m.ID
+	s.mu.Unlock()
+	if id == "" || id == actual {
+		return
+	}
+	if m, err := mod.Cargar(s.ModsDir, id); err == nil {
+		s.mu.Lock()
+		s.m = m
+		s.mu.Unlock()
+	}
 }
 
 func (s *Servidor) agenteActivo() bool {
