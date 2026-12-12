@@ -130,25 +130,40 @@ charla_cada = "40m"   # cada cuánto habla solo; "" lo desactiva
 
 	leeme := fmt.Sprintf(`# %[1]s
 
-Personaje para [Mimus](../../README.md).
+Personaje para [Mimus](https://github.com/miguelacaceresrios/mimus). Identificador: `+"`%[2]s`"+`.
 
-## Estructura
+## Contenido
 
-- mod.toml: personalidad, estilo, efectos y textos.
-- frases.toml: lo que dice en cada evento.
-- img/icono.png: icono junto al reloj.
-- img/emociones/<emocion>.png: un sprite por emoción.
-- img/marcas/: marcas propias (opcional).
+| Archivo | Contenido |
+| --- | --- |
+| `+"`mod.toml`"+` | Metadatos, personalidad, emociones, estilo, efectos y textos. |
+| `+"`frases.toml`"+` | Frases por evento. |
+| `+"`img/icono.png`"+` | Icono de la bandeja. |
+| `+"`img/emociones/<emocion>.png`"+` | Un sprite por emoción. Opcional: `+"`<emocion>_parpadeo.png`"+`. |
+| `+"`img/marcas/`"+` | Marcas propias (opcional). |
 
-## Probar
+## Prueba
 
-    mimus mod revisar %[2]s
-    mimus vista -mod %[2]s -emocion feliz prueba.png
-    mimus decir -mod %[2]s charla
+`+"```"+`powershell
+mimus mod revisar %[2]s
+mimus vista -mod %[2]s -emocion neutral prueba.png
+mimus decir -mod %[2]s charla
+`+"```"+`
 
-## Compartir
+## Distribución
 
-    mimus mod empaquetar %[2]s
+`+"```"+`powershell
+mimus mod empaquetar %[2]s
+`+"```"+`
+
+Instalación en otro equipo: `+"`mimus mod instalar %[2]s.zip`"+`.
+
+## Créditos
+
+- Autor:
+- Licencia de las imágenes:
+
+Documentación completa: [MODS.md](https://github.com/miguelacaceresrios/mimus/blob/master/MODS.md).
 `, *nombre, id)
 
 	archivos := map[string]string{"mod.toml": modToml, "frases.toml": frases.String(), "LEEME.md": leeme}
