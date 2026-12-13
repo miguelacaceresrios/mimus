@@ -28,6 +28,7 @@ const uso = `uso:
   mimus fondo detener | estado
   mimus inicio activar | desactivar | estado   arrancar con Windows en segundo plano
 
+  mimus abrir                    arranca Mimus; si ya está abierto, abre el chat
   mimus instalar [-sin-inicio] [-no-abrir]   instala en %LOCALAPPDATA%\Mimus y lo arranca
   mimus desinstalar [-todo]
 
@@ -57,6 +58,10 @@ func main() {
 }
 
 func ejecutar(args []string) error {
+	if len(args) == 0 && !hayConsola() {
+		// Doble clic en mimusw.exe: abrir Mimus sin más.
+		return cmdAbrir()
+	}
 	if len(args) == 0 {
 		fmt.Fprintln(os.Stderr, uso)
 		os.Exit(2)
@@ -68,6 +73,8 @@ func ejecutar(args []string) error {
 		return nil
 	case "fondo", "mascota":
 		return cmdFondo(resto)
+	case "abrir":
+		return cmdAbrir()
 	case "instalar":
 		return cmdInstalar(resto)
 	case "desinstalar":

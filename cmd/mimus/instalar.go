@@ -96,7 +96,7 @@ func cmdInstalar(args []string) error {
 		agente = filepath.Join(binDst, "mimus.exe")
 	}
 	if !*sinAcceso {
-		if err := crearAcceso(accesoMenu(), agente, "fondo", dst); err != nil {
+		if err := crearAcceso(accesoMenu(), agente, "abrir", dst); err != nil {
 			fmt.Fprintln(os.Stderr, "  aviso: no pude crear el acceso:", err)
 		} else {
 			fmt.Println("  ✓ acceso en el menú Inicio")

@@ -44,6 +44,10 @@ Desinstalación:
 & "$env:LOCALAPPDATA\Mimus\bin\mimus.exe" desinstalar -todo  # elimina todo
 ```
 
+Para abrir Mimus: acceso **Mimus** del menú Inicio, o doble clic en `mimusw.exe`. Si ya está abierto, abre el chat.
+
+**Desde una copia del repositorio sin instalar:** doble clic en `abrir.cmd`. La primera vez compila los ejecutables.
+
 <details>
 <summary>Compilación manual</summary>
 
@@ -160,6 +164,7 @@ El arte incluido (personajes, marcas e icono) es original del proyecto. Las imá
 
 | Comando | Función |
 | --- | --- |
+| `abrir` | Arranca el agente o, si ya está abierto, abre el chat. |
 | `instalar`, `desinstalar` | Instalación en `%LOCALAPPDATA%\Mimus`. |
 | `fondo [-separar] [-mod id]`, `fondo estado`, `fondo detener` | Agente en segundo plano. |
 | `inicio activar \| desactivar \| estado` | Arranque con Windows. |

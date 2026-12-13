@@ -515,3 +515,16 @@ func cmdInicio(args []string) error {
 	}
 	return fmt.Errorf("uso: mimus inicio activar | desactivar | estado")
 }
+
+// cmdAbrir es lo que hace un doble clic: arranca el agente o, si ya está
+// corriendo, abre el chat con el personaje activo.
+func cmdAbrir() error {
+	exe, err := exeFondo()
+	if err != nil {
+		return err
+	}
+	if _, ok := sistema.AgenteActivo(dirDatos()); ok {
+		return sistema.Separar(exe, "chat", "-mod", modActivo(""))
+	}
+	return sistema.Separar(exe, "fondo")
+}
